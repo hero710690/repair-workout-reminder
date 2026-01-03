@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>全方位修復教練 (影片版)</title>
+    <style>
+        body { 
+            font-family: "Microsoft JhengHei", sans-serif; 
+            text-align: center; 
+            padding: 20px; 
+            background-color: #f4f9f4; 
+            color: #333;
+            transition: background-color 0.5s;
+            padding-bottom: 80px;
+            user-select: none; 
+        }
+        body.wfh-mode { background-color: #fff5e6; } 
+
+        h1 { font-size: 1.4em; margin-bottom: 5px; color: #2c3e50; }
+        
+        .timer { font-size: 4.5em; color: #2c3e50; margin: 5px 0; font-weight: bold; font-family: monospace; }
+        
+        /* 設定與開關 */
+        .setting-box { margin: 10px auto; padding: 10px; background: rgba(255,255,255,0.6); border-radius: 15px; display: inline-block; }
+        select { font-size: 1.1em; padding: 8px 15px; border-radius: 10px; border: 2px solid #27ae60; background: white; outline: none; font-weight: bold; }
+
+        .switch-container { display: flex; align-items: center; justify-content: center; margin-bottom: 10px; background: rgba(255,255,255,0.8); padding: 8px 15px; border-radius: 30px; width: fit-content; margin: 0 auto 10px auto; }
+        .switch-label { font-size: 1em; margin: 0 10px; font-weight: bold; color: #555; }
+        .switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #e67e22; } 
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        /* 按鈕 */
+        .btn { display: block; width: 100%; max-width: 280px; margin: 10px auto; padding: 15px; font-size: 1.2em; cursor: pointer; background-color: #27ae60; color: white; border: none; border-radius: 50px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: 0.1s; -webkit-tap-highlight-color: transparent; }
+        .btn:active { transform: scale(0.98); }
+        .btn-stop { background-color: #c0392b; }
+        
+        .status-bar { font-size: 0.8em; margin-top: 5px; color: #7f8c8d; }
+        .status-on { color: #27ae60; font-weight: bold; }
+
+        /* 列表 */
+        .tips { margin-top: 25px; text-align: left; background: white; padding: 15px 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); font-size: 0.9em; max-height: 300px; overflow-y: auto; }
+        li { margin-bottom: 10px; padding-bottom: 5px; border-bottom: 1px dashed #eee; display: flex; align-items: center;} 
+        li strong { margin-left: 5px; margin-right: auto;}
+        
+        /* 標籤 */
+        .tag { font-size: 0.8em; padding: 2px 6px; border-radius: 4px; margin-right: 5px; color: white; vertical-align: middle; white-space: nowrap;}
+        .tag-neck { background-color: #e74c3c; } .tag-chest { background-color: #e67e22; } .tag-back { background-color: #3498db; } 
+        .tag-leg { background-color: #9b59b6; } .tag-tfcc { background-color: #16a085; } .tag-eye { background-color: #f1c40f; color: #333; }
+
+        /* 影片連結按鈕 (小) */
+        .btn-link-sm { 
+            text-decoration: none; font-size: 0.8em; color: #e67e22; border: 1px solid #e67e22; padding: 2px 8px; border-radius: 10px; white-space: nowrap; margin-left: 5px;
+        }
+
+        /* --- 全螢幕 Overlay --- */
+        #exercise-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(255, 255, 255, 0.98); z-index: 1000; flex-direction: column; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; }
+        .overlay-title { font-size: 1.8em; color: #2c3e50; margin-bottom: 5px; font-weight: bold; }
+        .side-indicator { font-size: 1.5em; color: #e67e22; font-weight: bold; margin-bottom: 15px; height: 30px;}
+        .overlay-timer { font-size: 5em; color: #e74c3c; font-family: monospace; font-weight: bold; margin: 10px 0; }
+        .overlay-desc { font-size: 1.1em; color: #555; margin-bottom: 30px; line-height: 1.4; max-width: 90%; }
+        
+        .btn-overlay { width: 80%; padding: 15px; font-size: 1.3em; margin: 10px 0; border-radius: 50px; border: none; color: white; cursor: pointer; }
+        .btn-start-ex { background-color: #27ae60; }
+        .btn-skip-ex { background-color: #95a5a6; font-size: 1em; padding: 10px; width: 50%; }
+
+        /* 影片按鈕 (大) */
+        .btn-video-large {
+            display: inline-block; background-color: #c4302b; color: white; text-decoration: none;
+            padding: 10px 20px; border-radius: 50px; font-size: 1.2em; margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2); font-weight: bold;
+        }
+        .btn-video-large:hover { background-color: #e62117; }
+
+    </style>
+</head>
+<body>
+
+    <div id="exercise-overlay">
+        <div class="tag" id="overlay-tag" style="font-size: 1.2em; padding: 5px 15px; margin-bottom: 10px;">部位</div>
+        <div class="overlay-title" id="overlay-title">動作名稱</div>
+        
+        <div class="side-indicator" id="side-indicator"></div>
+
+        <div id="overlay-video-container"></div>
+
+        <div class="overlay-desc" id="overlay-desc">說明</div>
+        
+        <div class="overlay-timer" id="overlay-timer">30</div>
+        
+        <button class="btn-overlay btn-start-ex" id="overlay-btn" onclick="startExerciseSequence()">▶ 開始計時</button>
+        <button class="btn-overlay btn-skip-ex" onclick="closeOverlay()">跳過 / 完成</button>
+    </div>
+
+    <h1>🌿 全身修復教練 <span id="mode-title" style="font-size:0.6em; color:#7f8c8d;">(辦公室)</span></h1>
+    
+    <div class="switch-container">
+        <span class="switch-label">🏢 公司</span>
+        <label class="switch">
+            <input type="checkbox" id="wfhToggle" onchange="toggleMode()">
+            <span class="slider"></span>
+        </label>
+        <span class="switch-label">🏠 居家</span>
+    </div>
+
+    <div class="timer" id="timer">60:00</div>
+    
+    <div class="setting-box">
+        <label for="timeSelect">⏱️ 循環時間：</label>
+        <select id="timeSelect" onchange="updateTimerPreview()">
+            <option value="0.16">⚡ 測試用 (10秒)</option>
+            <option value="15">15 分鐘</option>
+            <option value="30">30 分鐘</option>
+            <option value="45">45 分鐘</option>
+            <option value="60" selected>60 分鐘</option>
+            <option value="90">90 分鐘</option>
+        </select>
+    </div>
+
+    <button class="btn" id="startBtn" onclick="toggleMainTimer()">🚀 啟動監控 (螢幕恆亮)</button>
+    <div id="wakeLockStatus" class="status-bar">💡 螢幕休眠模式：正常</div>
+    
+    <div class="tips">
+        <h3 id="list-title">📚 當前動作庫：</h3>
+        <ul id="tips-list"></ul>
+    </div>
+
+    <script>
+        let mainTimerId = null;
+        let exerciseTimerId = null;
+        let wakeLock = null;
+        let targetTime = null;
+        let isMainRunning = false;
+        let currentExercise = null; 
+        let currentPhase = 0; 
+        
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        // --- 動作資料庫 (含 YouTube 連結) ---
+        // isDual: 是否左右兩邊都要做
+        // url: YouTube 影片連結
+        
+        const officeData = [
+            { t: "站姿扶腰後仰", sec: 30, cat: "back", desc: "站起來假裝伸懶腰，手扶後腰輕輕後仰，抵銷久坐壓力。", isDual: false, url: "https://www.youtube.com/watch?v=xKIuvqXeqsE" },
+            { t: "站姿小腿伸展", sec: 30, cat: "leg", desc: "扶著椅背，一腳往後踩腳跟著地，拉伸小腿。", isDual: true, url: "https://www.youtube.com/watch?v=bi_6uKDxDNU" }, 
+            { t: "收下巴 (Chin Tuck)", sec: 30, cat: "neck", desc: "擠出雙下巴，平移後縮維持住，感受後頸拉開。", isDual: false, url: "https://www.youtube.com/watch?v=7rnlAVhAK-8" },
+            { t: "上斜方肌伸展", sec: 30, cat: "neck", desc: "一手抓椅面固定肩膀，頭倒向另一邊。", isDual: true, url: "https://www.youtube.com/watch?v=uwLcpgIqpnU" },
+            { t: "提肩胛肌伸展", sec: 30, cat: "neck", desc: "頭轉向腋下，手輕壓後腦勺，拉伸脖子後側。", isDual: true, url: "https://www.youtube.com/watch?v=SFlsgvQ7F3g" },
+            { t: "單手貼牆伸展", sec: 30, cat: "chest", desc: "利用去茶水間的機會，前臂貼牆轉身，拉開胸肌。", isDual: true, url: "https://www.youtube.com/watch?v=TJ4fI47CVWo" },
+            { t: "W 字夾背", sec: 30, cat: "chest", desc: "雙手舉成 W 型，用力夾緊肩胛骨，每次停留 5 秒。", isDual: false, url: "https://www.youtube.com/watch?v=ojlpnRGzZIk" },
+            { t: "坐姿轉體", sec: 30, cat: "back", desc: "手扶椅背向後轉，視線看後方，徹底扭轉胸椎。", isDual: true, url: "https://www.youtube.com/watch?v=pLerj04KsHw" },
+            { t: "坐姿側彎", sec: 30, cat: "back", desc: "手舉高，身體側倒，拉開肋骨與腰側。", isDual: true, url: "https://www.youtube.com/shorts/RTZf-pIlaWg" },
+            { t: "坐姿翹腳 (Figure 4)", sec: 40, cat: "leg", desc: "腳踝掛膝蓋 (二郎腿)，背打直身體前壓，放鬆深層臀肌。", isDual: true, url: "https://www.youtube.com/watch?v=TyINm2OOSro" },
+            { t: "坐姿腿後側伸展", sec: 30, cat: "leg", desc: "一腳伸直腳跟著地，背打直往前壓。", isDual: true, url: "https://www.youtube.com/watch?v=D8dJ9K7SIiE" },
+            { t: "合掌下壓", sec: 30, cat: "tfcc", desc: "雙手合十，慢慢往下移，伸展前臂內側 (無痛範圍)。", isDual: false, url: "https://www.youtube.com/watch?v=oRYBJ2ESSZk" },
+            { t: "遠眺放鬆", sec: 20, cat: "eye", desc: "看著遠方發呆，轉動眼球，放鬆視覺神經。", isDual: false, url: "" } // 簡單動作不一定要連結
+        ];
+
+        const homeData = [
+            { t: "單手貼牆 (加強版)", sec: 45, cat: "chest", desc: "手臂貼牆角度打開，轉動幅度大一點，拉開沾黏。", isDual: true, url: "https://www.youtube.com/watch?v=TJ4fI47CVWo" },
+            { t: "靠牆抬腿", sec: 90, cat: "leg", desc: "屁股貼牆，腿掛牆上，閉眼休息。神經修復必做！", isDual: false, url: "https://www.youtube.com/shorts/ib9yy6nR5FY" },
+            { t: "仰臥脊椎扭轉", sec: 60, cat: "back", desc: "平躺，膝蓋倒向一邊，頭轉向另一邊，像扭毛巾。", isDual: true, url: "https://www.youtube.com/shorts/lyhWPzuGUHc" },
+            { t: "瑜伽磚開胸", sec: 60, cat: "chest", desc: "躺在瑜伽磚上(肩胛骨間)，雙手打開，被動拉伸。", isDual: false, url: "https://www.youtube.com/watch?v=gCNmsijJdFY" },
+            { t: "按摩球滾胸", sec: 60, cat: "chest", desc: "靠牆，用球滾動鎖骨下方與肩膀交界處的痠痛點。", isDual: true, url: "https://www.youtube.com/watch?v=W1I1vuTdWDg" },
+            { t: "枕骨下肌放鬆", sec: 60, cat: "neck", desc: "躺下，瑜伽磚棱角枕在後腦髮際線，左右輕轉頭。", isDual: false, url: "https://www.youtube.com/shorts/ooPeClAHoG8" },
+            { t: "嬰兒式", sec: 60, cat: "back", desc: "跪姿屁股坐腳跟，趴下額頭點地，放鬆全背。", isDual: false, url: "https://www.youtube.com/watch?v=XHFeeRSib18" },
+            { t: "地板貓牛式", sec: 60, cat: "back", desc: "四足跪姿(握拳)，大幅度拱背塌腰，脊椎流動。", isDual: false, url: "https://www.youtube.com/shorts/L1DfQWQd28k" },
+            { t: "大字型平躺", sec: 90, cat: "back", desc: "什麼都不做，攤屍式平躺，掃描全身放鬆。", isDual: false, url: "https://www.youtube.com/watch?v=Mc-38vuwE1Y" },
+            { t: "深蹲啟動", sec: 45, cat: "leg", desc: "站立，做 15 下深蹲，喚醒大腿肌肉。", isDual: false, url: "https://www.youtube.com/watch?v=4Pg2PeH9U_Y" }
+        ];
+
+        renderList();
+        updateTimerPreview();
+
+        function toggleMode() {
+            const isWFH = document.getElementById("wfhToggle").checked;
+            document.body.classList.toggle("wfh-mode", isWFH);
+            document.getElementById("mode-title").innerText = isWFH ? "(🏠 居家)" : "(🏢 公司)";
+            renderList();
+        }
+
+        function renderList() {
+            const list = document.getElementById("tips-list");
+            const isWFH = document.getElementById("wfhToggle").checked;
+            const data = isWFH ? homeData : officeData;
+            
+            let html = "";
+            data.forEach(item => {
+                const tagClass = `tag-${item.cat}`;
+                const tagName = getTagName(item.cat);
+                const sideText = item.isDual ? " (雙側)" : "";
+                const totalSec = item.isDual ? `${item.sec}x2` : item.sec;
+                
+                // 列表小按鈕
+                let linkBtn = "";
+                if(item.url) {
+                    linkBtn = `<a href="${item.url}" target="_blank" class="btn-link-sm">▶ 影片</a>`;
+                }
+
+                html += `<li><span class="tag ${tagClass}">${tagName}</span> <strong>${item.t}${sideText}</strong> <span style="font-size:0.8em; color:#888;">(${totalSec}秒)</span> ${linkBtn}</li>`;
+            });
+            list.innerHTML = html;
+        }
+
+        function getTagName(cat) { const map = { neck:"頸", chest:"胸", back:"背", leg:"腿", tfcc:"腕", eye:"眼" }; return map[cat] || "全"; }
+        function getSelectedMinutes() { return parseFloat(document.getElementById("timeSelect").value); }
+
+        function updateTimerPreview() {
+            if(!isMainRunning) {
+                const mins = getSelectedMinutes();
+                document.getElementById("timer").innerText = mins < 1 ? "00:10" : `${mins}:00`;
+            }
+        }
+
+        async function toggleMainTimer() {
+            const btn = document.getElementById("startBtn");
+            if (!isMainRunning) {
+                playBeep(440, 0.1); 
+                startMainTimer();
+                btn.innerText = "🛑 停止監控"; btn.classList.add("btn-stop");
+                document.getElementById("timeSelect").disabled = true;
+                requestWakeLock();
+            } else {
+                stopMainTimer();
+                btn.innerText = "🚀 啟動監控 (螢幕恆亮)"; btn.classList.remove("btn-stop");
+                document.getElementById("timeSelect").disabled = false;
+                releaseWakeLock();
+            }
+        }
+
+        function startMainTimer() {
+            isMainRunning = true;
+            const mins = getSelectedMinutes();
+            targetTime = new Date().getTime() + (mins * 60 * 1000);
+            updateMainTimerDisplay();
+            mainTimerId = setInterval(updateMainTimerDisplay, 1000);
+            const displayTime = mins < 1 ? "10秒" : mins + "分鐘";
+            alert(`監控開始！\n每 ${displayTime} 介入帶您運動。`);
+        }
+
+        function stopMainTimer() {
+            isMainRunning = false;
+            clearInterval(mainTimerId);
+            updateTimerPreview();
+            document.title = "已暫停";
+        }
+
+        function updateMainTimerDisplay() {
+            const now = new Date().getTime();
+            const distance = targetTime - now;
+            if (distance < 0) { clearInterval(mainTimerId); triggerExerciseOverlay(); } 
+            else {
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                document.getElementById("timer").innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                document.title = `(${minutes}分) 監控中`;
+            }
+        }
+
+        function triggerExerciseOverlay() {
+            const isWFH = document.getElementById("wfhToggle").checked;
+            const data = isWFH ? homeData : officeData;
+            
+            let item;
+            const rand = Math.random();
+            if (isWFH && rand < 0.4) { item = data[Math.floor(Math.random() * 5)]; } 
+            else { item = data[Math.floor(Math.random() * data.length)]; }
+
+            currentExercise = item;
+            currentPhase = 0; 
+
+            document.getElementById("overlay-tag").className = `tag tag-${item.cat}`;
+            document.getElementById("overlay-tag").innerText = getTagName(item.cat);
+            document.getElementById("overlay-title").innerText = item.t;
+            document.getElementById("overlay-desc").innerText = item.desc;
+            
+            // 處理影片按鈕
+            const container = document.getElementById("overlay-video-container");
+            if (item.url) {
+                container.innerHTML = `<a href="${item.url}" target="_blank" class="btn-video-large">📺 觀看教學影片</a>`;
+            } else {
+                container.innerHTML = `<div style="font-size:3em; margin-bottom:20px;">🧘</div>`;
+            }
+            
+            updateSideIndicator();
+            document.getElementById("overlay-timer").innerText = item.sec;
+            
+            document.getElementById("exercise-overlay").style.display = "flex";
+            if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
+            playBeep(600, 0.3);
+            
+            const btn = document.getElementById("overlay-btn");
+            btn.style.display = "block";
+            btn.innerText = "▶ 開始計時";
+        }
+
+        function updateSideIndicator() {
+            const indicator = document.getElementById("side-indicator");
+            if (!currentExercise.isDual) {
+                indicator.innerText = "";
+            } else {
+                if (currentPhase === 0) indicator.innerText = "👉 準備開始 (右邊)";
+                else if (currentPhase === 1) indicator.innerText = "👈 換邊 (左邊)";
+            }
+        }
+
+        function startExerciseSequence() {
+            document.getElementById("overlay-btn").style.display = "none";
+            runTimer(currentExercise.sec);
+        }
+
+        function runTimer(duration) {
+            let timeLeft = duration;
+            document.getElementById("overlay-timer").innerText = timeLeft;
+            playBeep(800, 0.1); 
+
+            exerciseTimerId = setInterval(() => {
+                timeLeft--;
+                document.getElementById("overlay-timer").innerText = timeLeft;
+
+                if (timeLeft <= 0) {
+                    clearInterval(exerciseTimerId);
+                    
+                    if (currentExercise.isDual && currentPhase === 0) {
+                        handlePhaseSwitch();
+                    } else {
+                        playBeep(400, 0.5); 
+                        if (navigator.vibrate) navigator.vibrate([500]);
+                        setTimeout(closeOverlay, 1000); 
+                    }
+                }
+            }, 1000);
+        }
+
+        function handlePhaseSwitch() {
+            playBeep(600, 0.1);
+            setTimeout(() => playBeep(600, 0.1), 200);
+            
+            const indicator = document.getElementById("side-indicator");
+            indicator.innerText = "🔄 換邊休息 (3秒)";
+            document.getElementById("overlay-timer").innerText = "換邊";
+            
+            let buffer = 3;
+            const bufferTimer = setInterval(() => {
+                buffer--;
+                if(buffer <= 0) {
+                    clearInterval(bufferTimer);
+                    currentPhase = 1; 
+                    updateSideIndicator();
+                    runTimer(currentExercise.sec); 
+                }
+            }, 1000);
+        }
+
+        function closeOverlay() {
+            clearInterval(exerciseTimerId);
+            document.getElementById("exercise-overlay").style.display = "none";
+            
+            if (isMainRunning) {
+                const mins = getSelectedMinutes();
+                targetTime = new Date().getTime() + (mins * 60 * 1000);
+                mainTimerId = setInterval(updateMainTimerDisplay, 1000);
+            }
+        }
+
+        function playBeep(freq, vol) {
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.value = freq;
+                gain.gain.value = vol;
+                osc.start();
+                setTimeout(() => osc.stop(), 200);
+            } catch (e) { console.log("Audio Error", e); }
+        }
+
+        async function requestWakeLock() {
+            if ('wakeLock' in navigator) {
+                try {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    document.getElementById("wakeLockStatus").innerHTML = "💡 螢幕狀態：<span class='status-on'>已鎖定恆亮</span>";
+                    wakeLock.addEventListener('release', () => {
+                        if(isMainRunning) document.getElementById("wakeLockStatus").innerText = "💡 螢幕狀態：休眠保護已中斷";
+                    });
+                } catch (err) { console.error(err); }
+            }
+        }
+
+        function releaseWakeLock() {
+            if (wakeLock !== null) {
+                wakeLock.release();
+                wakeLock = null;
+                document.getElementById("wakeLockStatus").innerText = "💡 螢幕休眠模式：正常";
+            }
+        }
+
+        document.addEventListener('visibilitychange', async () => {
+            if (wakeLock !== null && document.visibilityState === 'visible' && isMainRunning) {
+                await requestWakeLock();
+            }
+        });
+        if (Notification.permission !== "denied") Notification.requestPermission();
+    </script>
+</body>
+</html>
