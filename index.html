@@ -219,7 +219,6 @@
         async function toggleMainTimer() {
             const btn = document.getElementById("startBtn");
             if (!isMainRunning) {
-                playBeep(440, 0.1); 
                 startMainTimer();
                 btn.innerText = "🛑 停止監控"; btn.classList.add("btn-stop");
                 document.getElementById("timeSelect").disabled = true;
@@ -252,10 +251,17 @@
         function updateMainTimerDisplay() {
             const now = new Date().getTime();
             const distance = targetTime - now;
-            if (distance < 0) { clearInterval(mainTimerId); triggerExerciseOverlay(); } 
-            else {
-                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            if (distance < 1000) { 
+                clearInterval(mainTimerId); 
+                triggerExerciseOverlay(); 
+            } else {
+                if (minutes === 0 && seconds === 3) playBeep(784, 0.1, 'sine'); // G5
+                if (minutes === 0 && seconds === 2) playBeep(784, 0.1, 'sine'); // G5
+                if (minutes === 0 && seconds === 1) playBeep(988, 0.15, 'sine'); // B5
+                
                 document.getElementById("timer").innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
                 document.title = `(${minutes}分) 監控中`;
             }
@@ -291,7 +297,6 @@
             
             document.getElementById("exercise-overlay").style.display = "flex";
             if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
-            playBeep(600, 0.3);
             
             const btn = document.getElementById("overlay-btn");
             btn.style.display = "block";
@@ -316,11 +321,15 @@
         function runTimer(duration) {
             let timeLeft = duration;
             document.getElementById("overlay-timer").innerText = timeLeft;
-            playBeep(800, 0.1); 
+            playBeep(600, 0.1, 'sine'); // Start beep
 
             exerciseTimerId = setInterval(() => {
                 timeLeft--;
                 document.getElementById("overlay-timer").innerText = timeLeft;
+
+                if (timeLeft === 3) playBeep(784, 0.1, 'sine'); // G5
+                if (timeLeft === 2) playBeep(784, 0.1, 'sine'); // G5
+                if (timeLeft === 1) playBeep(988, 0.15, 'sine'); // B5
 
                 if (timeLeft <= 0) {
                     clearInterval(exerciseTimerId);
@@ -328,8 +337,8 @@
                     if (currentExercise.isDual && currentPhase === 0) {
                         handlePhaseSwitch();
                     } else {
-                        playBeep(400, 0.5); 
-                        if (navigator.vibrate) navigator.vibrate([500]);
+                        playBeep(1047, 0.2, 'sine'); // C6
+                        if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
                         setTimeout(closeOverlay, 1000); 
                     }
                 }
@@ -337,8 +346,8 @@
         }
 
         function handlePhaseSwitch() {
-            playBeep(600, 0.1);
-            setTimeout(() => playBeep(600, 0.1), 200);
+            playBeep(784, 0.1, 'sine');
+            setTimeout(() => playBeep(784, 0.1, 'sine'), 200);
             
             const indicator = document.getElementById("side-indicator");
             indicator.innerText = "🔄 換邊休息 (3秒)";
@@ -367,11 +376,12 @@
             }
         }
 
-        function playBeep(freq, vol) {
+        function playBeep(freq, vol, type = 'sine') {
             try {
                 if (audioCtx.state === 'suspended') audioCtx.resume();
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
+                osc.type = type;
                 osc.connect(gain);
                 gain.connect(audioCtx.destination);
                 osc.frequency.value = freq;
